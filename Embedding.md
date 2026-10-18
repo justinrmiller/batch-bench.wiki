@@ -60,8 +60,8 @@ uv run batch-bench run -m clip-vit-b32 --precision fp16 --num-workers 1 --max-ba
 
 | Run | Batch sizes | Recommended | Fastest | Data |
 | --- | ---: | ---: | ---: | --- |
-| 2026-10-18 20:25 UTC | 1–2048 | 64 (495.1 img/s) | 512 (518.1 img/s) | [JSON](https://raw.githubusercontent.com/wiki/justinrmiller/batch-bench/data/apple-m4-pro/20261018-202514-mps0.json) · [CSV](https://raw.githubusercontent.com/wiki/justinrmiller/batch-bench/data/apple-m4-pro/20261018-202514-mps0.csv) |
-| 2026-10-18 20:22 UTC | 1–512 | 128 (506.7 img/s) | 512 (518.6 img/s) | [JSON](https://raw.githubusercontent.com/wiki/justinrmiller/batch-bench/data/apple-m4-pro/20261018-202219-mps0.json) · [CSV](https://raw.githubusercontent.com/wiki/justinrmiller/batch-bench/data/apple-m4-pro/20261018-202219-mps0.csv) |
+| 2026-10-18 20:25 UTC | 1–2048 | 64 (495.1 img/s) | 512 (518.1 img/s) | [JSON](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/apple-m4-pro/20261018-202514-mps0.json) · [CSV](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/apple-m4-pro/20261018-202514-mps0.csv) |
+| 2026-10-18 20:22 UTC | 1–512 | 128 (506.7 img/s) | 512 (518.6 img/s) | [JSON](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/apple-m4-pro/20261018-202219-mps0.json) · [CSV](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/apple-m4-pro/20261018-202219-mps0.csv) |
 
 End-to-end img/s by batch size, newest run first. *Change* is the newest run against the oldest shown.
 
