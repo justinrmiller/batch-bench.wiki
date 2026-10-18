@@ -44,6 +44,7 @@ Each model below has one section per test machine ([Hardware](Hardware)). The su
 - **Memory is not the constraint.** Nothing ran out of memory up to batch 2048, which peaked at 6.9 GiB (19% of the 37.4 GiB budget).
 - **Steps are steady.** p95 is within 5% of p50 at every size, so there's no sign of throttling.
 - **64 vs. 128 is within run-to-run noise.** Batch 64 was 4.4% below the fastest result in this run, inside the 5% tolerance. In the earlier run it was 7.6% below, so that run picked 128. Batch 64 moved 3.3% between runs; every other size above 1 moved ≤1.2%. Pick **64** for half the step latency, or **128** for 2.4% more throughput and a choice that holds across runs.
+- **Measured before the prefetch-drain timing fix** (4c7bfd7), which corrected inflated throughput for input-bound loaders. These runs waited on data ≤1.3% of the time, so the fix shouldn't change them; a rerun would confirm.
 
 **Notes from batch-bench**
 

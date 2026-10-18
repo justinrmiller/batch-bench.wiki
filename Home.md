@@ -13,7 +13,7 @@ Recommended batch size and the end-to-end throughput it gets, inference, latest 
 | Object detection | [rtdetr-r50](Object-Detection#rtdetr-r50) | — | — |
 | Object detection | [dfine-small](Object-Detection#dfine-small) | — | — |
 | Object detection | [yolos-small](Object-Detection#yolos-small) | — | — |
-| Image segmentation | [segformer-b0](Image-Segmentation#segformer-b0) | — | — |
+| Image segmentation | [segformer-b0](Image-Segmentation#segformer-b0) | **4** · 94 img/s | — |
 | Image segmentation | [segformer-b5](Image-Segmentation#segformer-b5) | — | — |
 | Image segmentation | [upernet-convnext-small](Image-Segmentation#upernet-convnext-small) | — | — |
 | Image segmentation | [mask2former-swin-tiny](Image-Segmentation#mask2former-swin-tiny) | — | — |
