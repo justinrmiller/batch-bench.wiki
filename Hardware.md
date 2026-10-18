@@ -21,9 +21,16 @@ The machines behind the results. Software versions come from the latest run on e
 
 |  |  |
 | --- | --- |
-| **GPU** | AMD Radeon AI PRO R9700: RDNA 4 (`gfx1201`), 32 GB |
+| **GPU** | AMD Radeon AI PRO R9700: RDNA 4 (`gfx1201`), 64 compute units, 32 GB |
+| **Host** | AMD Ryzen 5 5600X (6 cores, 12 threads), 64 GB RAM, Ubuntu 26.04.1 LTS |
 | **Backend** | PyTorch ROCm 7.2 wheels (`uv sync --extra rocm`) |
-| **Host** | _To be added with the first results._ |
-| **Results** | _None yet._ |
+| **batch-bench default workers** | 11 (CPUs − 1) |
+| **OS** | Linux-7.0.0-38-generic-x86_64-with-glibc2.43 |
+| **Arch** | `gfx1201` |
+| **Memory budget** | 31.7 GiB of the 31.9 GiB the device reports |
+| **Software** | Python 3.12.15, torch 2.14.1+rocm7.2, transformers 5.20.1, batch-bench 0.1.0 |
+| **Models run** | `clip-vit-b32`, `segformer-b0` |
 
 - MIOpen searches for kernels the first time it sees each batch shape. Warmup absorbs it, so the numbers are unaffected, but first runs take longer.
+- PyTorch's ROCm build drives the GPU through the `torch.cuda` API, so out-of-memory errors in the results tables read *CUDA out of memory*.
+- The DataLoader workers share a 6-core CPU with the process that feeds the GPU, so input-bound models are limited by the host, not the card.

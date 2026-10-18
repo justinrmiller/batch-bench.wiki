@@ -4,7 +4,7 @@ Each model below has one section per test machine ([Hardware](Hardware)). The su
 
 | Model | Apple M4 Pro (MPS) | AMD Radeon AI PRO R9700 (ROCm) |
 | --- | ---: | ---: |
-| [segformer-b0](#segformer-b0) | **4** · 94 img/s | — |
+| [segformer-b0](#segformer-b0) | **4** · 94 img/s | **8** · 232 img/s |
 | [segformer-b5](#segformer-b5) | — | — |
 | [upernet-convnext-small](#upernet-convnext-small) | — | — |
 | [mask2former-swin-tiny](#mask2former-swin-tiny) | — | — |
@@ -12,6 +12,11 @@ Each model below has one section per test machine ([Hardware](Hardware)). The su
 ## segformer-b0
 
 [`nvidia/segformer-b0-finetuned-ade-512-512`](https://huggingface.co/nvidia/segformer-b0-finetuned-ade-512-512) · SegFormer-B0 semantic segmentation, ADE20k, 512x512 · 3.8M parameters · default preset for `-t image-segmentation`
+
+| Machine | Recommended batch | img/s | Step p50 ms | Peak mem | Fastest batch (img/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apple M4 Pro (MPS) | **4** | 94.4 | 42.2 | 1.2 GiB (3%) | 8 (94.5) |
+| AMD Radeon AI PRO R9700 (ROCm) | **8** | 232.2 | 34.3 | 1.8 GiB (6%) | 16 (237.0) |
 
 ### Apple M4 Pro (MPS)
 
@@ -62,7 +67,72 @@ uv run batch-bench run -m segformer-b0 --precision fp16 --num-workers 1 --max-ba
 
 ### AMD Radeon AI PRO R9700 (ROCm)
 
-_No results yet._ Run `uv run batch-bench run -m segformer-b0` on this machine.
+**Recommended: batch 8, 2 workers.** 232.2 img/s, step p50 34.3 ms, peak memory 1.8 GiB (6% of the 31.7 GiB budget). Fastest: batch 16 at 237.0 img/s. Largest batch that fit: 144 (first out-of-memory at 160).
+
+<sub>Inference · bf16 autocast · 1, 2, 4 DataLoader workers · synthetic 640×480 JPEGs · 3 warmup + 16 measured batches per trial · batch-bench 0.1.0, torch 2.14.1+rocm7.2, transformers 5.20.1, Python 3.12.15, HIP 7.2.53211 · run 2026-10-18 22:16 UTC</sub>
+
+| Batch | Workers | Status | img/s | Dev img/s | p50 ms | p95 ms | Wait | Peak mem |  |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 1 | ok | 124.4 | 124.5 | 8.0 | 8.6 | 1% | 274 MiB (1%) |  |
+| 2 | 1 | ok | 162.7 | 163.4 | 12.2 | 12.9 | 1% | 514 MiB (2%) |  |
+| 4 | 1 | ok | 219.5 | 221.9 | 18.0 | 18.2 | 1% | 930 MiB (3%) |  |
+| 8 | 1 | ok | 140.1 | 185.6 | 43.1 | 44.0 | 25% | 1.7 GiB (5%) |  |
+| 16 | 1 | ok | 136.6 | 200.8 | 79.7 | 81.1 | 32% | 3.5 GiB (11%) |  |
+| 32 | 1 | ok | 130.8 | 213.2 | 150.1 | 150.8 | 39% | 6.6 GiB (21%) |  |
+| 64 | 1 | ok | 145.2 | 221.9 | 288.4 | 291.5 | 35% | 13.2 GiB (42%) |  |
+| 128 | 1 | ok | 146.7 | 229.9 | 556.8 | 561.2 | 36% | 27.0 GiB (85%) |  |
+| 144 | 1 | ok | 141.8 | 230.5 | 624.7 | 627.6 | 38% | 30.3 GiB (96%) |  |
+| 160 | 1 | oom | - | - | - | - | - | 31.2 GiB (98%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 1.25 GiB. GPU 0 has a total capacity of 31.86 GiB of which 160.0 |
+| 192 | 1 | oom | - | - | - | - | - | 27.5 GiB (87%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 5.94  |
+| 256 | 1 | oom | - | - | - | - | - | 20.7 GiB (65%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 13.5 |
+| 1 | 2 | ok | 121.7 | 124.0 | 8.1 | 9.0 | 1% | 278 MiB (1%) |  |
+| 2 | 2 | ok | 169.5 | 167.9 | 11.9 | 12.3 | 1% | 538 MiB (2%) |  |
+| 4 | 2 | ok | 221.3 | 223.2 | 17.9 | 18.2 | 1% | 1002 MiB (3%) |  |
+| 8 | 2 | ok | 232.2 | 233.3 | 34.3 | 34.5 | 1% | 1.8 GiB (6%) | **recommended** |
+| 16 | 2 | ok | 237.0 | 237.9 | 67.3 | 67.6 | 0% | 3.6 GiB (11%) | fastest |
+| 32 | 2 | ok | 233.9 | 234.3 | 136.6 | 137.2 | 0% | 7.1 GiB (22%) |  |
+| 64 | 2 | ok | 230.4 | 231.0 | 277.0 | 279.6 | 0% | 14.1 GiB (44%) |  |
+| 128 | 2 | ok | 231.5 | 231.7 | 552.4 | 554.1 | 0% | 28.0 GiB (88%) |  |
+| 144 | 2 | ok | 230.1 | 231.7 | 621.5 | 643.0 | 0% | 29.4 GiB (93%) |  |
+| 160 | 2 | oom | - | - | - | - | - | 30.0 GiB (95%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 5.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 4.90  |
+| 192 | 2 | oom | - | - | - | - | - | 30.0 GiB (95%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 5.64  |
+| 256 | 2 | oom | - | - | - | - | - | 24.0 GiB (76%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 13.1 |
+| 1 | 4 | ok | 122.5 | 129.5 | 7.7 | 9.8 | 1% | 278 MiB (1%) |  |
+| 2 | 4 | ok | 172.2 | 167.7 | 11.9 | 13.0 | 1% | 538 MiB (2%) |  |
+| 4 | 4 | ok | 221.6 | 224.3 | 17.8 | 18.5 | 1% | 1002 MiB (3%) |  |
+| 8 | 4 | ok | 232.9 | 233.8 | 34.2 | 34.5 | 0% | 1.8 GiB (6%) |  |
+| 16 | 4 | ok | 236.9 | 237.2 | 67.4 | 67.8 | 0% | 3.6 GiB (11%) |  |
+| 32 | 4 | ok | 233.1 | 233.5 | 137.0 | 137.6 | 0% | 7.1 GiB (22%) |  |
+| 64 | 4 | ok | 230.5 | 230.7 | 277.5 | 279.0 | 0% | 14.1 GiB (44%) |  |
+| 128 | 4 | ok | 231.7 | 231.8 | 552.2 | 553.3 | 0% | 28.0 GiB (88%) |  |
+| 144 | 4 | ok | 231.2 | 231.5 | 622.0 | 626.6 | 0% | 29.4 GiB (93%) |  |
+| 160 | 4 | oom | - | - | - | - | - | 30.0 GiB (95%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 5.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 4.90  |
+| 192 | 4 | oom | - | - | - | - | - | 30.0 GiB (95%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 6.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 5.64  |
+| 256 | 4 | oom | - | - | - | - | - | 24.0 GiB (76%) | OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 13.1 |
+
+**Observations**
+
+- **Flat from batch 8 up.** With 2 workers, every batch from 8 to 144 gets 230.1–237.0 img/s, within 3% of the peak at 16. Device time per image settles at 4.2–4.3 ms, so bigger batches add only latency and memory: step p50 is 34.3 ms at the pick and 552.4 ms at 128.
+- **GPU-bound with 2 or more workers.** Data wait is ≤1.1% at every size, and 4 workers are within 0.5% of 2 from batch 8 up.
+- **One worker can't keep up past batch 4.** It peaks at 219.5 img/s at batch 4, then falls to 130.8–146.7 img/s, 37–44% below 2 workers, with the GPU waiting 25–39% of the time.
+- **Memory sets the upper limit, not throughput.** With 2 workers, each image adds about 223 MiB: 1.8 GiB (6%) at the pick, 28.0 GiB (88%) at 128 and 29.4 GiB (93%) at 144, the largest batch that fit. Batch 160 ran out of memory.
+- **Against the M4 Pro:** 2.5× its pick (232.2 vs. 94.4 img/s), and throughput holds as batches grow where the M4 Pro's fell 65% by batch 128. Peak memory at 128 is 28.0 GiB here vs. 17.7 GiB there, but ROCm reads PyTorch's peak counters while MPS is sampled after each step, so treat that gap as approximate. Precision differs: bf16 here, fp16 on the M4 Pro.
+- **Steps are steady.** From batch 4 up, p95 is within 3.7% of p50 at every worker count.
+
+**Reproduce**
+
+```bash
+uv run batch-bench run -m segformer-b0 --precision bf16 --num-workers 1,2,4 --max-batch-size 256
+```
+
+<details>
+<summary>All runs (1)</summary>
+
+| Run | Batch sizes | Recommended | Fastest | Data |
+| --- | ---: | ---: | ---: | --- |
+| 2026-10-18 22:16 UTC | 1–256 | 8 (232.2 img/s) | 16 (237.0 img/s) | [JSON](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/amd-r9700/20261018-221627-rocm0.json) · [CSV](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/amd-r9700/20261018-221627-rocm0.csv) |
+
+</details>
 
 ## segformer-b5
 

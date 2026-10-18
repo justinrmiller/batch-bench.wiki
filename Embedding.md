@@ -4,7 +4,7 @@ Each model below has one section per test machine ([Hardware](Hardware)). The su
 
 | Model | Apple M4 Pro (MPS) | AMD Radeon AI PRO R9700 (ROCm) |
 | --- | ---: | ---: |
-| [clip-vit-b32](#clip-vit-b32) | **64** · 495 img/s | — |
+| [clip-vit-b32](#clip-vit-b32) | **64** · 495 img/s | **1024** · 1,510 img/s |
 | [clip-vit-l14](#clip-vit-l14) | — | — |
 | [siglip2-base](#siglip2-base) | — | — |
 | [dinov2-small](#dinov2-small) | — | — |
@@ -13,6 +13,11 @@ Each model below has one section per test machine ([Hardware](Hardware)). The su
 ## clip-vit-b32
 
 [`openai/clip-vit-base-patch32`](https://huggingface.co/openai/clip-vit-base-patch32) · CLIP ViT-B/32 image embeddings (vision tower only), 224x224 · 87.8M parameters · default preset for `-t embedding`
+
+| Machine | Recommended batch | img/s | Step p50 ms | Peak mem | Fastest batch (img/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apple M4 Pro (MPS) | **64** | 495.1 | 128.9 | 1.4 GiB (4%) | 512 (518.1) |
+| AMD Radeon AI PRO R9700 (ROCm) | **1024** | 1,509.7 | 375.2 | 3.1 GiB (10%) | 1024 (1,509.7) |
 
 ### Apple M4 Pro (MPS)
 
@@ -85,7 +90,77 @@ End-to-end img/s by batch size, newest run first. *Change* is the newest run aga
 
 ### AMD Radeon AI PRO R9700 (ROCm)
 
-_No results yet._ Run `uv run batch-bench run -m clip-vit-b32` on this machine.
+**Recommended: batch 1024, 4 workers.** 1,509.7 img/s, step p50 375.2 ms, peak memory 3.1 GiB (10% of the 31.7 GiB budget). Fastest: batch 1024 at 1,509.7 img/s. Largest batch that fit: 1024 (no out-of-memory).
+
+<sub>Inference · bf16 autocast · 1, 2, 4 DataLoader workers · synthetic 640×480 JPEGs · 3 warmup + 16 measured batches per trial · batch-bench 0.1.0, torch 2.14.1+rocm7.2, transformers 5.20.1, Python 3.12.15, HIP 7.2.53211 · run 2026-10-18 21:48 UTC</sub>
+
+| Batch | Workers | Status | img/s | Dev img/s | p50 ms | p95 ms | Wait | Peak mem |  |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 1 | ok | 156.9 | 168.3 | 5.9 | 9.3 | 1% | 460 MiB (1%) |  |
+| 2 | 1 | ok | 334.6 | 348.4 | 5.7 | 6.3 | 3% | 462 MiB (1%) |  |
+| 4 | 1 | ok | 481.8 | 661.4 | 6.0 | 6.4 | 27% | 462 MiB (1%) |  |
+| 8 | 1 | ok | 518.2 | 1,039.1 | 7.7 | 7.8 | 50% | 480 MiB (1%) |  |
+| 16 | 1 | ok | 311.0 | 1,588.5 | 10.1 | 10.3 | 80% | 498 MiB (2%) |  |
+| 32 | 1 | ok | 475.5 | 2,284.9 | 14.0 | 14.3 | 79% | 538 MiB (2%) |  |
+| 64 | 1 | ok | 409.4 | 2,586.3 | 24.7 | 24.9 | 84% | 596 MiB (2%) |  |
+| 128 | 1 | ok | 388.4 | 3,265.7 | 39.2 | 40.6 | 88% | 726 MiB (2%) |  |
+| 256 | 1 | ok | 437.3 | 3,399.0 | 75.3 | 76.1 | 87% | 1.1 GiB (4%) |  |
+| 512 | 1 | ok | 461.2 | 3,518.5 | 145.5 | 149.4 | 87% | 1.8 GiB (6%) |  |
+| 1024 | 1 | ok | 471.7 | 3,546.4 | 288.7 | 291.6 | 87% | 3.1 GiB (10%) |  |
+| 1 | 2 | ok | 173.8 | 176.4 | 5.7 | 6.3 | 1% | 460 MiB (1%) |  |
+| 2 | 2 | ok | 319.4 | 331.1 | 6.0 | 7.3 | 1% | 462 MiB (1%) |  |
+| 4 | 2 | ok | 589.0 | 579.7 | 6.9 | 7.2 | 1% | 462 MiB (1%) |  |
+| 8 | 2 | ok | 865.2 | 1,139.8 | 7.0 | 8.8 | 22% | 480 MiB (1%) |  |
+| 16 | 2 | ok | 598.2 | 1,582.5 | 10.1 | 10.5 | 63% | 498 MiB (2%) |  |
+| 32 | 2 | ok | 590.5 | 2,274.1 | 14.1 | 14.4 | 75% | 538 MiB (2%) |  |
+| 64 | 2 | ok | 734.4 | 2,713.1 | 23.6 | 25.6 | 74% | 596 MiB (2%) |  |
+| 128 | 2 | ok | 694.9 | 3,188.1 | 40.1 | 44.2 | 78% | 726 MiB (2%) |  |
+| 256 | 2 | ok | 717.6 | 3,308.6 | 77.4 | 81.5 | 78% | 1.1 GiB (4%) |  |
+| 512 | 2 | ok | 818.4 | 3,366.5 | 152.1 | 180.5 | 75% | 1.8 GiB (6%) |  |
+| 1024 | 2 | ok | 815.6 | 3,530.8 | 290.0 | 309.3 | 77% | 3.1 GiB (10%) |  |
+| 1 | 4 | ok | 180.1 | 182.7 | 5.5 | 5.6 | 1% | 460 MiB (1%) |  |
+| 2 | 4 | ok | 348.1 | 362.4 | 5.5 | 6.2 | 1% | 462 MiB (1%) |  |
+| 4 | 4 | ok | 619.4 | 630.4 | 6.3 | 8.5 | 1% | 462 MiB (1%) |  |
+| 8 | 4 | ok | 1,098.3 | 1,177.3 | 6.8 | 9.8 | 2% | 480 MiB (1%) |  |
+| 16 | 4 | ok | 1,234.3 | 1,732.5 | 9.2 | 11.4 | 28% | 498 MiB (2%) |  |
+| 32 | 4 | ok | 986.2 | 2,234.8 | 14.3 | 15.7 | 56% | 538 MiB (2%) |  |
+| 64 | 4 | ok | 1,220.1 | 2,540.2 | 25.2 | 26.2 | 54% | 596 MiB (2%) |  |
+| 128 | 4 | ok | 1,216.9 | 3,432.7 | 37.3 | 44.9 | 62% | 726 MiB (2%) |  |
+| 256 | 4 | ok | 1,257.8 | 3,310.0 | 77.3 | 81.8 | 62% | 1.1 GiB (4%) |  |
+| 512 | 4 | ok | 1,401.6 | 2,621.7 | 195.3 | 196.4 | 47% | 1.8 GiB (6%) |  |
+| 1024 | 4 | ok | 1,509.7 | 2,729.1 | 375.2 | 480.3 | 45% | 3.1 GiB (10%) | **recommended**, fastest |
+
+**Observations**
+
+- **Input-bound at every worker count.** The pick, batch 1024 with 4 workers, waited on the DataLoader 45% of the time; with 1 worker the wait is ≥79% from batch 16 up. The GPU alone ran 3,546 img/s at batch 1024 (Dev img/s, 1 worker), 2.3× what the pipeline delivered.
+- **Workers matter more than batch size.** At batch 1024, 1 worker gets 471.7 img/s, 2 get 815.6 and 4 get 1,509.7: each worker supplies roughly 380–470 img/s. This sweep stopped at 4 of the 11 default workers; rerun with `--num-workers 4,8,11` before relying on the batch size.
+- **The pick is the largest batch tested, so it may not be the knee.** With 4 workers, throughput was still rising at 1024 (+7.7% over 512), and nothing ran out of memory (3.1 GiB, 10% of the budget).
+- **Batch 16 with 4 workers is the low-latency alternative:** 1,234.3 img/s (82% of the pick) at a 9.2 ms step p50, against 375.2 ms at 1024.
+- **More workers slow the device step at the largest batches.** At batch 1024, step p50 is 288.7 ms with 1 worker and 375.2 ms with 4 (Dev img/s 3,546 vs. 2,729), and p95 is 28% above p50 at the pick. The step includes the host-to-device copy, so the workers competing for the 6-core CPU are the likely cause.
+- **The curves are uneven.** Batch 16 is slower than batch 8 with 1 and 2 workers (311.0 vs. 518.2 and 598.2 vs. 865.2 img/s), and batch 32 dips with 4 (986.2, against 1,234.3 at 16 and 1,220.1 at 64). This is the only run, so a rerun would show whether the dips are real.
+- **Against the M4 Pro:** 2.9× its best end-to-end result (518.1 img/s), and the GPU alone is 6.8× faster (3,546 vs. 519.3 Dev img/s). With one worker the two are level (518.2 img/s here at batch 8), but the M4 Pro is GPU-bound there and this machine input-bound. Precision differs: bf16 here, fp16 on the M4 Pro.
+- **Measured after the prefetch-drain timing fix** (4c7bfd7), which matters here: it corrected inflated throughput for input-bound loaders.
+
+**Notes from batch-bench**
+
+- Input-bound: the device waited on the DataLoader 45% of the time. The device alone could do 2,729 img/s versus 1,510 img/s end-to-end. Add workers (`--num-workers`), speed up decoding/preprocessing, or move preprocessing to the GPU before raising the batch size.
+- No out-of-memory up to batch 1024; raise `--max-batch-size` (or list larger `--batch-sizes`) to find the memory ceiling.
+- Throughput was still highest at the largest batch tested.
+
+**Reproduce**
+
+```bash
+uv run batch-bench run -m clip-vit-b32 --precision bf16 --num-workers 1,2,4
+```
+
+<details>
+<summary>All runs (1)</summary>
+
+| Run | Batch sizes | Recommended | Fastest | Data |
+| --- | ---: | ---: | ---: | --- |
+| 2026-10-18 21:48 UTC | 1–1024 | 1024 (1,509.7 img/s) | 1024 (1,509.7 img/s) | [JSON](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/amd-r9700/20261018-214843-rocm0.json) · [CSV](https://github.com/justinrmiller/batch-bench/blob/main/benchmarks/amd-r9700/20261018-214843-rocm0.csv) |
+
+</details>
 
 ## clip-vit-l14
 
