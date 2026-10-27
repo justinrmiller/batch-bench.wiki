@@ -8,20 +8,20 @@ Recommended batch size and the end-to-end throughput it gets, inference, latest 
 
 | Task | Model | Apple M4 Pro (MPS) | AMD Radeon AI PRO R9700 (ROCm) |
 | --- | --- | ---: | ---: |
-| Object detection | [detr-resnet-50](Object-Detection#detr-resnet-50) | — | — |
-| Object detection | [rtdetr-v2-r18](Object-Detection#rtdetr-v2-r18) | — | — |
-| Object detection | [rtdetr-r50](Object-Detection#rtdetr-r50) | — | — |
-| Object detection | [dfine-small](Object-Detection#dfine-small) | — | — |
-| Object detection | [yolos-small](Object-Detection#yolos-small) | — | — |
-| Image segmentation | [segformer-b0](Image-Segmentation#segformer-b0) | **4** · 94 img/s | **8** · 232 img/s |
-| Image segmentation | [segformer-b5](Image-Segmentation#segformer-b5) | — | — |
-| Image segmentation | [upernet-convnext-small](Image-Segmentation#upernet-convnext-small) | — | — |
-| Image segmentation | [mask2former-swin-tiny](Image-Segmentation#mask2former-swin-tiny) | — | — |
-| Embedding | [clip-vit-b32](Embedding#clip-vit-b32) | **64** · 495 img/s | **1024** · 1,510 img/s |
-| Embedding | [clip-vit-l14](Embedding#clip-vit-l14) | — | — |
-| Embedding | [siglip2-base](Embedding#siglip2-base) | — | — |
-| Embedding | [dinov2-small](Embedding#dinov2-small) | — | — |
-| Embedding | [dinov2-base](Embedding#dinov2-base) | — | — |
+| Object detection | [detr-resnet-50](Object-Detection#detr-resnet-50) | — | **8** · 61 img/s |
+| Object detection | [rtdetr-v2-r18](Object-Detection#rtdetr-v2-r18) | — | **16** · 192 img/s |
+| Object detection | [rtdetr-r50](Object-Detection#rtdetr-r50) | — | **8** · 92 img/s |
+| Object detection | [dfine-small](Object-Detection#dfine-small) | — | **32** · 215 img/s |
+| Object detection | [yolos-small](Object-Detection#yolos-small) | — | **2** · 84 img/s |
+| Image segmentation | [segformer-b0](Image-Segmentation#segformer-b0) | **4** · 94 img/s | **8** · 223 img/s |
+| Image segmentation | [segformer-b5](Image-Segmentation#segformer-b5) | — | **4** · 23 img/s |
+| Image segmentation | [upernet-convnext-small](Image-Segmentation#upernet-convnext-small) | — | **4** · 47 img/s |
+| Image segmentation | [mask2former-swin-tiny](Image-Segmentation#mask2former-swin-tiny) | — | **8** · 89 img/s |
+| Embedding | [clip-vit-b32](Embedding#clip-vit-b32) | **64** · 495 img/s | **128** · 1,347 img/s |
+| Embedding | [clip-vit-l14](Embedding#clip-vit-l14) | — | **16** · 359 img/s |
+| Embedding | [siglip2-base](Embedding#siglip2-base) | — | **128** · 1,332 img/s |
+| Embedding | [dinov2-small](Embedding#dinov2-small) | — | **128** · 1,274 img/s |
+| Embedding | [dinov2-base](Embedding#dinov2-base) | — | **32** · 1,107 img/s |
 
 ## Pages
 
